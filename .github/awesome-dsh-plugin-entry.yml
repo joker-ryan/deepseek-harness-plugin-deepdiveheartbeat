@@ -1,7 +1,7 @@
 # Submission entry for https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
 #
 # Open a pull request there that adds ONE file:
-#   data/plugins/joker-ryan__deepseek-harness-plugin-Deepdiveheartbeat.yml
+#   data/plugins/joker-ryan__deepseek-harness-plugin-deepdiveheartbeat.yml
 # containing exactly the YAML below (minus these comment lines).
 #
 # Before submitting:
@@ -12,10 +12,10 @@
 # Do not hand-edit the generated READMEs in that repository, and change only
 # this one entry if it needs an update later.
 
-url: https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat
-name: joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat
+url: https://github.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat
+name: joker-ryan/deepseek-harness-plugin-deepdiveheartbeat
 category: ui
-icon: https://raw.githubusercontent.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat/main/assets/icon-512.png
+icon: https://raw.githubusercontent.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat/main/assets/icon-512.png
 description:
   en: An always-visible heartbeat in the session title row shows the seconds since the last visible model output, excluding tool execution time, and opens a panel of the fifteen most recent model requests with send time, first-token latency, speed and status.
   zh: 会话标题行常驻心跳，显示距上次可见模型输出的秒数（工具执行时间不计入），点开可查看最近十五条模型请求的发送时间、首字延迟、速度与状态。

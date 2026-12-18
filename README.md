@@ -33,16 +33,16 @@ The plugin runs from the repository itself — there is no build step and no `no
 
 ```sh
 # Pin a release tag (reproducible, simplest to quote)
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#v2.3.0
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
 
 # Desktop app: the profile is called desktop
-dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#v2.3.0
+dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
 
 # Or pin the full commit, which is the only form the Plugins page can update
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#<40-char-commit>
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<40-char-commit>
 
 # Follow the default branch instead (no version pin)
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat
 ```
 
 You can also paste the same `github:...` spec into **Plugins → Add plugin** in the app.
@@ -53,7 +53,7 @@ The manager checks that the repository is reachable with `git ls-remote` before 
 
 ```sh
 dsh plugin --profile web remove dsh-deep-dive-heartbeat
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#<new-commit>
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<new-commit>
 ```
 
 A git package is checked for `engines.dsh` *after* it installs, so an incompatible host rolls the profile manifest and lockfile back and reports `incompatible-version`.

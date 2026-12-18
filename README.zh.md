@@ -33,16 +33,16 @@
 
 ```sh
 # 钉住发行 tag（可复现，最方便转述）
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#v2.3.0
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
 
 # Desktop 应用：profile 名是 desktop
-dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#v2.3.0
+dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
 
 # 或钉完整 commit —— 只有这种写法在 Plugins 页会显示「更新」
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#<40 位 commit>
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<40 位 commit>
 
 # 跟随默认分支（不钉版本）
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat
 ```
 
 也可以在应用里 **Plugins → Add plugin** 直接粘贴同样的 `github:...` 地址。
@@ -53,7 +53,7 @@ dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveh
 
 ```sh
 dsh plugin --profile web remove dsh-deep-dive-heartbeat
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#<新 commit>
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<新 commit>
 ```
 
 Git 包的 `engines.dsh` 是**装完之后**才校验的，宿主不兼容会回滚 `package.json` 与锁文件并报 `incompatible-version`。

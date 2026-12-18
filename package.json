@@ -16,11 +16,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat.git"
+    "url": "git+https://github.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat.git"
   },
-  "homepage": "https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#readme",
+  "homepage": "https://github.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#readme",
   "bugs": {
-    "url": "https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat/issues"
+    "url": "https://github.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat/issues"
   },
   "exports": {
     ".": "./index.js",
