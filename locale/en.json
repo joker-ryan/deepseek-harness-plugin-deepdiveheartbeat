@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Deep-dive heartbeat",
+    "description": "An always-visible trigger in the session title row shows the seconds since the last visible model output while a turn runs, turning amber at 20s and red at 60s. Waiting for dispatched tools is excluded and shown separately, so a large download never reads as a model timeout. Open it for the fifteen most recent model requests with the local time each was sent, API-only first-token latency, speed, duration and status; failed attempts and manual stops stay listed with their codes.",
+    "detail": "docs/DETAIL.md"
+  }
+}

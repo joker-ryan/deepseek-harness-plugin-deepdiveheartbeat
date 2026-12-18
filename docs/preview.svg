@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="The heartbeat trigger in a session title row, its three escalation states, and the recent-request panel">
+  <!-- A dark card surface keeps every element legible on light and dark pages. -->
+  <rect x="40" y="32" width="560" height="48" rx="10" fill="#23272E" stroke="#4A515B" stroke-width="1"/>
+  <rect x="56" y="46" width="20" height="20" rx="5" fill="#4D6BFE"/>
+  <rect x="86" y="48" width="112" height="9" rx="4" fill="#AEB6C2"/>
+  <rect x="86" y="61" width="64" height="6" rx="3" fill="#AEB6C2" opacity="0.45"/>
+
+  <!-- The always-present trigger, while the model is still streaming. -->
+  <rect x="468" y="42" width="112" height="28" rx="14" fill="#2E333B" stroke="#4A515B" stroke-width="1"/>
+  <circle cx="486" cy="56" r="4" fill="#35B37E"/>
+  <rect x="498" y="52" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="510" y="52" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="522" y="52" width="5" height="8" rx="2" fill="#D5DBE4" opacity="0.6"/>
+  <rect x="534" y="52" width="30" height="8" rx="4" fill="#AEB6C2" opacity="0.35"/>
+
+  <!-- Three trigger states: amber silence, red silence, and a dispatched tool batch. -->
+  <rect x="272" y="96" width="88" height="24" rx="12" fill="#2E333B" stroke="#4A515B" stroke-width="1"/>
+  <circle cx="288" cy="108" r="4" fill="#E0A63C"/>
+  <rect x="300" y="104" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="312" y="104" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="324" y="104" width="5" height="8" rx="2" fill="#D5DBE4" opacity="0.6"/>
+
+  <rect x="372" y="96" width="88" height="24" rx="12" fill="#2E333B" stroke="#4A515B" stroke-width="1"/>
+  <circle cx="388" cy="108" r="4" fill="#E15757"/>
+  <rect x="400" y="104" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="412" y="104" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="424" y="104" width="5" height="8" rx="2" fill="#D5DBE4" opacity="0.6"/>
+
+  <!-- Tool batch: neutral phase dot, a gear, then that batch's own elapsed time. -->
+  <rect x="472" y="96" width="112" height="24" rx="12" fill="#2E333B" stroke="#4A515B" stroke-width="1"/>
+  <circle cx="488" cy="108" r="4" fill="#35B37E"/>
+  <g stroke="#D5DBE4" stroke-width="1.6" fill="none">
+    <circle cx="504" cy="108" r="3.4"/>
+    <path d="M504 102.4v-1.6M504 115.2v-1.6M498.4 108h-1.6M511.2 108h-1.6"/>
+  </g>
+  <rect x="514" y="104" width="7" height="8" rx="2" fill="#D5DBE4"/>
+  <rect x="526" y="104" width="30" height="8" rx="4" fill="#AEB6C2" opacity="0.35"/>
+
+  <!-- The recent-request panel: a header row and four rows of the six columns. -->
+  <rect x="40" y="134" width="560" height="134" rx="12" fill="#1F2329" stroke="#4A515B" stroke-width="1"/>
+
+  <rect x="56" y="156" width="48" height="7" rx="3.5" fill="#AEB6C2" opacity="0.3"/>
+  <rect x="128" y="156" width="96" height="7" rx="3.5" fill="#AEB6C2" opacity="0.3"/>
+  <rect x="290" y="156" width="52" height="7" rx="3.5" fill="#AEB6C2" opacity="0.3"/>
+  <rect x="368" y="156" width="46" height="7" rx="3.5" fill="#AEB6C2" opacity="0.3"/>
+  <rect x="446" y="156" width="40" height="7" rx="3.5" fill="#AEB6C2" opacity="0.3"/>
+  <rect x="518" y="156" width="44" height="7" rx="3.5" fill="#AEB6C2" opacity="0.3"/>
+
+  <!-- Row 1: finished successfully. -->
+  <rect x="56" y="176" width="52" height="9" rx="4.5" fill="#AEB6C2" opacity="0.6"/>
+  <rect x="128" y="176" width="118" height="9" rx="4.5" fill="#C9D0DA"/>
+  <rect x="290" y="176" width="34" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="368" y="176" width="40" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="446" y="176" width="32" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="516" y="174" width="58" height="13" rx="6.5" fill="#35B37E"/>
+
+  <!-- Row 2: finished successfully. -->
+  <rect x="56" y="198" width="52" height="9" rx="4.5" fill="#AEB6C2" opacity="0.6"/>
+  <rect x="128" y="198" width="96" height="9" rx="4.5" fill="#C9D0DA"/>
+  <rect x="290" y="198" width="30" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="368" y="198" width="38" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="446" y="198" width="44" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="516" y="196" width="58" height="13" rx="6.5" fill="#35B37E"/>
+
+  <!-- Row 3: a failed attempt, kept in the list with its error code. -->
+  <rect x="56" y="220" width="52" height="9" rx="4.5" fill="#AEB6C2" opacity="0.6"/>
+  <rect x="128" y="220" width="128" height="9" rx="4.5" fill="#C9D0DA"/>
+  <rect x="290" y="220" width="26" height="9" rx="4.5" fill="#9AA3AF" opacity="0.5"/>
+  <rect x="368" y="220" width="26" height="9" rx="4.5" fill="#9AA3AF" opacity="0.5"/>
+  <rect x="446" y="220" width="40" height="9" rx="4.5" fill="#9AA3AF"/>
+  <rect x="516" y="218" width="70" height="13" rx="6.5" fill="#E15757"/>
+
+  <!-- Row 4: in flight. The sent-time column stays empty until it settles. -->
+  <rect x="56" y="242" width="30" height="9" rx="4.5" fill="#AEB6C2" opacity="0.3"/>
+  <rect x="128" y="242" width="104" height="9" rx="4.5" fill="#C9D0DA"/>
+  <rect x="290" y="242" width="26" height="9" rx="4.5" fill="#9AA3AF" opacity="0.5"/>
+  <rect x="368" y="242" width="26" height="9" rx="4.5" fill="#9AA3AF" opacity="0.5"/>
+  <rect x="446" y="242" width="30" height="9" rx="4.5" fill="#9AA3AF" opacity="0.5"/>
+  <rect x="516" y="240" width="62" height="13" rx="6.5" fill="#E0A63C"/>
+</svg>

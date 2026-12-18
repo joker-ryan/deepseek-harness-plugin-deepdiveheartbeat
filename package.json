@@ -1,0 +1,62 @@
+{
+  "name": "dsh-deep-dive-heartbeat",
+  "version": "2.3.0",
+  "type": "module",
+  "description": "Live turn heartbeat in the session title row plus a recent-request panel: model-request-only wait (tool execution time excluded), retry state, per-request local send time, first-token latency and token speed. Dependency-free.",
+  "license": "MIT",
+  "author": "joker-ryan",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "heartbeat",
+    "latency",
+    "session"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat.git"
+  },
+  "homepage": "https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat#readme",
+  "bugs": {
+    "url": "https://github.com/joker-ryan/deepseek-harness-plugin-Deepdiveheartbeat/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "assets/icon-512.png",
+    "screenshots.json",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3",
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

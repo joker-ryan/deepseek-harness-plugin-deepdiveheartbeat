@@ -1,0 +1,1 @@
+![The heartbeat trigger in a session title row and the recent-request panel below it](preview.svg)
