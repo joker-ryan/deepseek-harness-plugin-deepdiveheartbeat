@@ -17,9 +17,13 @@ A running turn normally shows only a turn timer, which says nothing about whethe
 
 **The panel** (click the trigger):
 
-- The fifteen most recent model requests in six columns: **sent at**, request (turn·step and model), **first-token latency**, **average output speed** (output tokens ÷ decode time), total duration, and status (ok / error + code / in flight / interrupted).
+- The fifteen most recent model requests in six columns: **sent at**, request (turn·step and model), **first-token latency**, **output speed**, total duration, and status (ok / error + code / in flight / interrupted).
+- **Output speed has two selectable bases**, switched by a two-option control beside the panel title; the column header follows the choice:
+  - **Decode** (default): output tokens ÷ (last token − first token), excluding the first-token wait and prefill. This is the basis of Ollama's `eval_count/eval_duration`, llama.cpp's `predicted_per_second`, and inter-token latency, so it reads the model's own generation rate. Its denominator starts after the first token, so reasoning tokens a provider bills without streaming land in the numerator only.
+  - **End-to-end**: output tokens ÷ (last token − request sent), with the first-token wait, prefill and any hidden reasoning inside the denominator. This is the basis of Artificial Analysis v3, OpenRouter throughput and NVIDIA's TPS per user, so it answers how long a user actually waits.
+  - The choice is stored in the browser's `localStorage`, so **every session and tab sharing that page's origin reads the same basis**; another browser or machine does not follow, and a surface served from a different origin (a throwaway `http://127.0.0.1:<port>` address rather than the Desktop app's stable `dsh-app://app` scheme) starts at the default again. Hovering a cell shows its numerator and denominator; a suppressed `—` explains which input is missing.
 - **Sent at** is the local `HH:MM:SS` the request left this machine — the anchor the latency is measured from (`step/start`, or `llm/retry-started` for a retried attempt). It is shown for finished rows only; an in-flight row already reports how long it has been running.
-- Latency, speed, and total duration come from the request's own stream timestamps, so **no tool execution time is included**: "total" is the wall time of that one API request.
+- Latency, speed, and total duration come from the request's own stream timestamps, so **no tool execution time is included**: "total" is the wall time of that one API request, which is also the end-to-end speed denominator.
 - **Failed attempts are kept with their error code** (for example `TIMEOUT`) instead of being overwritten by the retry that follows, and **a manual Stop is kept too**, marked interrupted with the time you actually waited — even when no token arrived. Each attempt is timed separately: a retry restarts the clock at `llm/retry-started` instead of absorbing the failed attempt's duration.
 
 ## Requirements
@@ -33,10 +37,10 @@ The plugin runs from the repository itself — there is no build step and no `no
 
 ```sh
 # Pin a release tag (reproducible, simplest to quote)
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
 
 # Desktop app: the profile is called desktop
-dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
+dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
 
 # Or pin the full commit, which is the only form the Plugins page can update
 dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<40-char-commit>

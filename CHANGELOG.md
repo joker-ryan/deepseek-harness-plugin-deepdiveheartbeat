@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0
+
+- The speed column now has two selectable bases. **Decode** is the number the panel has always shown: output tokens ÷ the window between the first and the last token, so the wait for the first token is excluded — the basis of Ollama's eval rate, llama.cpp's `predicted_per_second` and inter-token latency. **End-to-end** divides by the request's whole wall time from send to last token, so the first-token wait, prefill and any reasoning generated before the first visible chunk sit inside the denominator — the basis Artificial Analysis v3, OpenRouter throughput and NVIDIA's TPS per user use.
+- A two-option segmented control sits beside the panel title (`最近请求` / `Recent requests`), not in the session title row: both bases stay visible, the active one is filled, and each option carries the formula in its tooltip. The choice is stored in `localStorage` (`dsh-deep-dive-heartbeat.speed-mode`), so every session under that origin and every other tab read the same basis; a `storage` event keeps open tabs in step, and a blocked storage still keeps the choice for the page. Decode stays the default, so nothing changes until a user switches.
+- The speed column header follows the basis ("Decode" / "End-to-end"), and each cell's tooltip names its numerator and denominator, so a number can be reproduced by hand.
+- Switching the basis never closes or repositions the panel — the control lives inside it and every row updates in place, so the same request can be compared under both bases.
+- README, plugin descriptions and the changelog now state both bases and which public benchmark each one matches.
+
 ## 2.3.0
 
 First public release, distributed from the GitHub repository (no npm package, no build step).

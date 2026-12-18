@@ -1,6 +1,6 @@
 {
   "name": "dsh-deep-dive-heartbeat",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "type": "module",
   "description": "Live turn heartbeat in the session title row plus a recent-request panel: model-request-only wait (tool execution time excluded), retry state, per-request local send time, first-token latency and token speed. Dependency-free.",
   "license": "MIT",

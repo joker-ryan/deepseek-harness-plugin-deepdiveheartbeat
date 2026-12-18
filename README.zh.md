@@ -17,9 +17,13 @@
 
 **浮层**（点触发器）：
 
-- 最近 15 条模型请求，六列：**发送时间**、请求（回合·步 + 模型）、**首字延迟**、**平均输出速度**（输出 token ÷ 生成耗时）、总耗时、状态（成功 / 失败+错误码 / 进行中 / 已中断）。
+- 最近 15 条模型请求，六列：**发送时间**、请求（回合·步 + 模型）、**首字延迟**、**输出速度**、总耗时、状态（成功 / 失败+错误码 / 进行中 / 已中断）。
+- **输出速度有两种口径**，用浮层标题右侧的两段式控件切换，列头会跟着变：
+  - **解码**（默认）：输出 token ÷（末 token − 首 token），不含首字等待与 prefill。与 Ollama 的 `eval_count/eval_duration`、llama.cpp 的 `predicted_per_second`、ITL/TPOT 同口径，适合看模型本身生成得快不快。分母从首字之后起算，provider 若计了未流出的推理 token，它会进分子而不进分母。
+  - **端到端**：输出 token ÷（末 token − 请求发出），首字等待、prefill 与首字节前的隐藏推理都计入分母。与 Artificial Analysis v3、OpenRouter throughput、NVIDIA 的 TPS per user 同口径，适合回答「用户实际等多久」。
+  - 切换结果存在浏览器 `localStorage` 里，**同一个页面来源（origin）下的所有会话与标签页共享**；换浏览器或换机器不会跟随，用另一来源打开（例如每次启动都换端口的 `http://127.0.0.1:<port>`，而非 Desktop 稳定的 `dsh-app://app`）会回到默认口径。悬停单元格会显示该格的分子与分母；显示 `—` 时会说明缺的是哪一项。
 - **发送时间**是该请求发出的本地时间 `HH:MM:SS`，也是首字延迟的计时锚点（`step/start`；重试为 `llm/retry-started`）。只有已结束的行显示时间；进行中的行本来就在显示已运行多久。
-- 首字延迟、速度、总耗时只取自请求自身的流时间戳，**不含工具执行时间**；「总耗时」就是这一条 API 请求的墙钟时间。
+- 首字延迟、速度、总耗时只取自请求自身的流时间戳，**不含工具执行时间**；「总耗时」就是这一条 API 请求的墙钟时间，也正是端到端口径的分母。
 - **失败尝试会保留并带错误码**（例如 `TIMEOUT`），不会被随后的重试覆盖；**手动终止（Stop）也会保留**，标为已中断并显示你实际等待的时长（首字未出、空流同样记录）。每次尝试单独计时：重试从 `llm/retry-started` 重新起算，不把失败 attempt 的时间算进重试行。
 
 ## 运行要求
@@ -33,10 +37,10 @@
 
 ```sh
 # 钉住发行 tag（可复现，最方便转述）
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
 
 # Desktop 应用：profile 名是 desktop
-dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.3.0
+dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
 
 # 或钉完整 commit —— 只有这种写法在 Plugins 页会显示「更新」
 dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<40 位 commit>

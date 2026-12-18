@@ -21,6 +21,14 @@
  *     `deepDiveRequests` host projection, correct across paging and reloads.
  *     The send-time column reads only FINISHED requests: an in-flight row
  *     already reports how long it has been running.
+ *
+ * The speed column has two bases, chosen by a small segmented control beside
+ * the panel title: `end-to-end` divides output tokens by the request's whole
+ * wall time from send to last token (the public-benchmark basis: Artificial
+ * Analysis, OpenRouter, NVIDIA's TPS per user); `decode` divides by the window
+ * after the first token (Ollama's eval rate, llama.cpp's predicted_per_second,
+ * 1/ITL). The choice lives in localStorage, so every session and tab under that
+ * origin reads the same basis; a `storage` event keeps open tabs in step.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-deep-dive-heartbeat',
@@ -39,6 +47,15 @@ window.__ModuleLoader__.load({
     /** Text-presentation gear (VS15) so the tool indicator stays on the text baseline. */
     const TOOL_GLYPH = '\u2699\uFE0E';
 
+    /** Speed basis identifiers; the persisted values are these exact strings. */
+    const SPEED_DECODE = 'decode';
+    const SPEED_E2E = 'e2e';
+    const SPEED_MODES = [SPEED_DECODE, SPEED_E2E];
+    /** Browser-wide preference key: one basis for every session in this origin. */
+    const SPEED_MODE_KEY = 'dsh-deep-dive-heartbeat.speed-mode';
+    /** Default basis: the one the panel has always reported. */
+    const SPEED_MODE_DEFAULT = SPEED_DECODE;
+
     /** Widget copy; the Client locale service owns the active language. */
     const DICTS = {
       en: {
@@ -56,7 +73,17 @@ window.__ModuleLoader__.load({
         colSentAt: 'Sent',
         colRequest: 'Request',
         colFirstToken: 'First token',
-        colSpeed: 'Avg speed',
+        colSpeedDecode: 'Decode',
+        colSpeedE2e: 'End-to-end',
+        colSpeedTitleDecode: 'Output tokens ÷ (last token − first token): the wait before the first token is excluded',
+        colSpeedTitleE2e: 'Output tokens ÷ (last token − request sent): the wait before the first token is included, matching public benchmarks',
+        speedModeDecode: 'Decode',
+        speedModeE2e: 'End-to-end',
+        speedModeGroup: 'Speed basis',
+        speedTitleDecode: '{tokens} output tokens ÷ {dur}s after the first token',
+        speedTitleE2e: '{tokens} output tokens ÷ {dur}s from sending the request',
+        speedNoTokens: 'The provider reported no output token count for this request',
+        speedNoWindow: 'This basis has no usable window: no first-token time was recorded, or it equals the last token',
         colTotal: 'Total',
         colStatus: 'Status',
         statusOk: 'ok',
@@ -87,7 +114,17 @@ window.__ModuleLoader__.load({
         colSentAt: '发送时间',
         colRequest: '请求',
         colFirstToken: '首字延迟',
-        colSpeed: '平均速度',
+        colSpeedDecode: '解码',
+        colSpeedE2e: '端到端',
+        colSpeedTitleDecode: '输出 token ÷（末 token − 首 token）：不含首字延迟与 prefill',
+        colSpeedTitleE2e: '输出 token ÷（末 token − 请求发出）：含首字延迟，与公开榜单口径一致',
+        speedModeDecode: '解码',
+        speedModeE2e: '端到端',
+        speedModeGroup: '速度口径',
+        speedTitleDecode: '{tokens} 个输出 token ÷（首字之后 {dur}s）',
+        speedTitleE2e: '{tokens} 个输出 token ÷（发出请求起 {dur}s）',
+        speedNoTokens: '供应商没有报告这条请求的输出 token 数',
+        speedNoWindow: '该口径没有可用的时间窗：未记录首字时间，或首字与末字间隔为 0',
         colTotal: '总耗时',
         colStatus: '状态',
         statusOk: '成功',
@@ -137,6 +174,94 @@ window.__ModuleLoader__.load({
       const at = new Date(ms);
       return [at.getHours(), at.getMinutes(), at.getSeconds()]
         .map((part) => String(part).padStart(2, '0')).join(':');
+    }
+
+    /** The persisted basis, falling back to the default on any storage failure. */
+    function readSpeedMode() {
+      try {
+        if (typeof window === 'undefined') return SPEED_MODE_DEFAULT;
+        const stored = window.localStorage.getItem(SPEED_MODE_KEY);
+        return SPEED_MODES.includes(stored) ? stored : SPEED_MODE_DEFAULT;
+      } catch {
+        return SPEED_MODE_DEFAULT;
+      }
+    }
+
+    /**
+     * One browser-wide speed basis shared by every mounted panel in this page
+     * and, through localStorage plus the `storage` event, by every other tab
+     * and every other session. Module scope is deliberate: the header action
+     * slot can be occupied by more than one session view at a time, and they
+     * must switch together.
+     */
+    const speedModeStore = {
+      mode: null,
+      listeners: new Set(),
+      get() {
+        if (this.mode === null) this.mode = readSpeedMode();
+        return this.mode;
+      },
+      set(next) {
+        if (!SPEED_MODES.includes(next) || next === this.get()) return;
+        this.mode = next;
+        try {
+          if (typeof window !== 'undefined') window.localStorage.setItem(SPEED_MODE_KEY, next);
+        } catch { /* a blocked storage still keeps the choice for this page */ }
+        this.emit();
+      },
+      /** Re-read storage after another tab changed it. */
+      refresh() {
+        const next = readSpeedMode();
+        if (next === this.mode) return;
+        this.mode = next;
+        this.emit();
+      },
+      emit() {
+        for (const listener of [...this.listeners]) listener();
+      },
+      subscribe(listener) {
+        this.listeners.add(listener);
+        return () => { this.listeners.delete(listener); };
+      },
+    };
+
+    /** Subscribe one component to the shared basis. */
+    function useSpeedMode() {
+      const [mode, setMode] = useState(() => speedModeStore.get());
+      useEffect(() => speedModeStore.subscribe(() => setMode(speedModeStore.get())), []);
+      useEffect(() => {
+        if (typeof window === 'undefined') return undefined;
+        const onStorage = (event) => {
+          // A null key means the whole storage area was cleared.
+          if (event.key === SPEED_MODE_KEY || event.key === null) speedModeStore.refresh();
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+      }, []);
+      return mode;
+    }
+
+    /**
+     * Milliseconds the speed denominator covers for one request, or null when
+     * that basis has no usable window (no first token for `decode`, no
+     * duration for either).
+     */
+    function speedWindowMs(request, mode) {
+      const end = request.endMs;
+      if (typeof end !== 'number' || !(end > 0)) return null;
+      if (mode === SPEED_E2E) return end;
+      const first = request.firstTokenMs;
+      if (typeof first !== 'number' || !(end > first)) return null;
+      return end - first;
+    }
+
+    /** Output tokens per second under one basis, or null when it cannot be shown. */
+    function speedOf(request, mode) {
+      const tokens = request.outputTokens;
+      if (typeof tokens !== 'number' || !(tokens > 0)) return null;
+      const windowMs = speedWindowMs(request, mode);
+      if (windowMs === null) return null;
+      return tokens / (windowMs / 1000);
     }
 
     /** Session running bit. */
@@ -248,16 +373,37 @@ window.__ModuleLoader__.load({
       'background:var(--dsw-alias-bg-overlay);padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,0.16);',
       'color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;',
       'max-height:calc(100vh - 96px);overflow-y:auto;}',
-      '.ddhb-pop-head{display:flex;flex-direction:column;gap:2px;}',
+      // Title on the left, basis control on the right; the state sentence sits
+      // under both. `align-items:flex-start` keeps the label box from growing
+      // when the control is taller than the title line.
+      '.ddhb-pop-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 8px;}',
+      '.ddhb-pop-head-main{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0;}',
+      // A two-option segmented control: one outlined track, the active option
+      // filled. `aria-pressed` carries the state, so the fill is decoration.
+      '.ddhb-modes{display:inline-flex;flex:none;padding:1px;gap:1px;border-radius:999px;',
+      'border:1px solid var(--dsw-alias-border-l1);}',
+      '.ddhb-mode{padding:1px 8px;border:0;border-radius:999px;background:transparent;',
+      'color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;font-family:inherit;',
+      'cursor:pointer;white-space:nowrap;}',
+      '.ddhb-mode:hover{color:var(--dsw-alias-label-primary);}',
+      '.ddhb-mode[aria-pressed="true"]{background:var(--dsw-alias-bg-layer-2);',
+      'color:var(--dsw-alias-label-primary);font-weight:600;}',
+      // The host draws its own focus ring in the business accent; a state
+      // color would read as "success".
+      '.ddhb-mode:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
       '.ddhb-pop-title{font-weight:600;}',
       // One inline paragraph (no flex items) so a long state sentence and its
       // badge text wrap organically instead of breaking at a flex boundary.
       '.ddhb-pop-status{color:var(--dsw-alias-label-secondary);}',
       '.ddhb-pop-status[data-phase="warn"]{color:var(--dsw-alias-state-warn-primary);}',
       '.ddhb-pop-status[data-phase="danger"]{color:var(--dsw-alias-state-error-primary);}',
-      '.ddhb-grid{display:grid;grid-template-columns:0.75fr 1.35fr 0.7fr 0.7fr 0.7fr 0.95fr;',
+      // The speed column is wider than its widest number so that either basis
+      // label ("Decode" / "End-to-end") fits on one line without wrapping;
+      // the request column keeps enough width that a model id does not wrap.
+      '.ddhb-grid{display:grid;grid-template-columns:0.75fr 1.42fr 0.7fr 0.88fr 0.7fr 0.95fr;',
       'gap:6px 10px;align-items:baseline;}',
       '.ddhb-grid-head{opacity:0.65;}',
+      '.ddhb-grid-head>span{white-space:nowrap;}',
       '.ddhb-num{font-variant-numeric:tabular-nums;}',
       '.ddhb-sent{font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);}',
       '.ddhb-sent,.ddhb-grid-head>span:first-child{white-space:nowrap;font-size:11px;}',
@@ -269,7 +415,7 @@ window.__ModuleLoader__.load({
     ].join('');
 
     /** One request row of the popover grid. */
-    function RequestRow({ request, t, now }) {
+    function RequestRow({ request, t, now, mode }) {
       // "T1·S2 model", or just the model when the turn/step pair is unknown
       // (a stop before any step/start, or a folded record from an older log).
       const position = [];
@@ -293,12 +439,21 @@ window.__ModuleLoader__.load({
       }
       const firstToken = request.firstTokenMs === null || request.firstTokenMs === undefined
         ? t('noTokens') : formatDuration(request.firstTokenMs);
+      // Only the selected basis is printed; the tooltip names the numerator
+      // and denominator so a row's number is always reproducible by hand.
+      const perSec = speedOf(request, mode);
       let speed = t('noTokens');
-      if (typeof request.outputTokens === 'number' && request.outputTokens > 0
-        && typeof request.firstTokenMs === 'number' && typeof request.endMs === 'number'
-        && request.endMs > request.firstTokenMs) {
-        const perSec = request.outputTokens / ((request.endMs - request.firstTokenMs) / 1000);
+      // A suppressed cell explains what is missing instead of repeating the
+      // em-dash: the two reasons need different fixes by the user's provider.
+      let speedTitle = typeof request.outputTokens === 'number' && request.outputTokens > 0
+        ? t('speedNoWindow')
+        : t('speedNoTokens');
+      if (perSec !== null) {
         speed = interpolate(t('tokensPerSec'), { v: perSec >= 10 ? Math.round(perSec) : perSec.toFixed(1) });
+        speedTitle = interpolate(t(mode === SPEED_E2E ? 'speedTitleE2e' : 'speedTitleDecode'), {
+          tokens: request.outputTokens,
+          dur: (speedWindowMs(request, mode) / 1000).toFixed(2),
+        });
       }
       const total = typeof request.endMs === 'number' ? formatDuration(request.endMs) : t('noTokens');
       // The send clock is a property of a completed request; an in-flight row
@@ -317,7 +472,7 @@ window.__ModuleLoader__.load({
         }, sentAt),
         React.createElement('span', { className: 'ddhb-req-label', title: String(request.provider || '') + ' · ' + String(request.model || '') }, label),
         React.createElement('span', { className: 'ddhb-num' }, firstToken),
-        React.createElement('span', { className: 'ddhb-num' }, speed),
+        React.createElement('span', { className: 'ddhb-num', title: speedTitle }, speed),
         React.createElement('span', { className: 'ddhb-num' }, total),
         React.createElement('span', { className: statusClass }, statusText),
       );
@@ -331,6 +486,7 @@ window.__ModuleLoader__.load({
       const executingTools = useChat(selectExecutingCalls);
       const firstWait = useChat(selectFirstWait);
       const requests = useProjection('deepDiveRequests', selectRequests);
+      const speedMode = useSpeedMode();
       const lastActivity = useRef(Date.now());
       // Tool execution is not model wait: the wall time spent with tool calls
       // running is subtracted from the silence clock, so a long download never
@@ -465,9 +621,38 @@ window.__ModuleLoader__.load({
         React.createElement('span', { title: t('sentAtTitle') }, t('colSentAt')),
         React.createElement('span', null, t('colRequest')),
         React.createElement('span', null, t('colFirstToken')),
-        React.createElement('span', null, t('colSpeed')),
+        React.createElement(
+          'span',
+          { title: t(speedMode === SPEED_E2E ? 'colSpeedTitleE2e' : 'colSpeedTitleDecode') },
+          t(speedMode === SPEED_E2E ? 'colSpeedE2e' : 'colSpeedDecode'),
+        ),
         React.createElement('span', null, t('colTotal')),
         React.createElement('span', null, t('colStatus')),
+      );
+
+      // The basis switch: a two-option segmented control beside the panel
+      // title. Both options stay visible, so the current basis is readable and
+      // the alternative is one click away without reading a tooltip. Each
+      // option is a real button whose pressed state is exposed (`aria-pressed`)
+      // for assistive technology; the visible label and the group name carry
+      // the meaning, so no `aria-label` contradicts the label.
+      const speedModes = React.createElement(
+        'div',
+        { className: 'ddhb-modes', role: 'group', 'aria-label': t('speedModeGroup') },
+        ...SPEED_MODES.map((option) => React.createElement(
+          'button',
+          {
+            key: option,
+            className: 'ddhb-mode',
+            type: 'button',
+            'data-ddhb': 'speed-mode',
+            'data-mode': option,
+            'aria-pressed': option === speedMode ? 'true' : 'false',
+            title: t(option === SPEED_E2E ? 'colSpeedTitleE2e' : 'colSpeedTitleDecode'),
+            onClick: () => speedModeStore.set(option),
+          },
+          t(option === SPEED_E2E ? 'speedModeE2e' : 'speedModeDecode'),
+        )),
       );
 
       const popover = open ? React.createElement(
@@ -489,18 +674,23 @@ window.__ModuleLoader__.load({
         React.createElement(
           'div',
           { className: 'ddhb-pop-head' },
-          React.createElement('span', { className: 'ddhb-pop-title' }, t('panelTitle')),
-          running ? React.createElement(
-            'span',
-            { className: 'ddhb-pop-status', 'data-phase': phase },
-            interpolate(template, values),
-            ...badges.map((text, index) =>
-              React.createElement('span', { key: index }, '· ' + text)),
-          ) : React.createElement('span', { className: 'ddhb-pop-status' }, t('idleHint')),
+          React.createElement(
+            'div',
+            { className: 'ddhb-pop-head-main' },
+            React.createElement('span', { className: 'ddhb-pop-title' }, t('panelTitle')),
+            running ? React.createElement(
+              'span',
+              { className: 'ddhb-pop-status', 'data-phase': phase },
+              interpolate(template, values),
+              ...badges.map((text, index) =>
+                React.createElement('span', { key: index }, '· ' + text)),
+            ) : React.createElement('span', { className: 'ddhb-pop-status' }, t('idleHint')),
+          ),
+          speedModes,
         ),
         gridHead,
         ...(requests === null ? [] : requests.map((request, index) =>
-          React.createElement(RequestRow, { request, t, now, key: index }))),
+          React.createElement(RequestRow, { request, t, now, mode: speedMode, key: index }))),
       ) : null;
 
       return React.createElement(
