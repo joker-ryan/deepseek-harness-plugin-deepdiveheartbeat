@@ -4,6 +4,8 @@ An always-visible heartbeat in the DeepSeek Harness session title row, with a pa
 
 A running turn normally shows only a turn timer, which says nothing about whether the model is actually responding. This plugin turns that silence into something you can see and act on.
 
+By [@joker-ryan](https://github.com/joker-ryan) · [Source and issues on GitHub](https://github.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat)
+
 ![Trigger in the session title row and the recent-request panel](docs/preview.svg)
 
 ## What it shows
@@ -33,14 +35,30 @@ A running turn normally shows only a turn timer, which says nothing about whethe
 
 ## Install
 
-The plugin runs from the repository itself — there is no build step and no `node_modules`.
+The plugin ships prebuilt, with no build step and no `node_modules`.
+
+### From npm
+
+```sh
+# Web
+dsh plugin --profile web add dsh-deep-dive-heartbeat
+
+# Desktop app
+dsh plugin --profile desktop add dsh-deep-dive-heartbeat
+```
+
+Pin a version with `dsh-deep-dive-heartbeat@2.4.1`. pnpm may not pick a version published within the last 24 hours, so name the version explicitly to install it immediately.
+
+### From GitHub
+
+You can also install directly from this repository:
 
 ```sh
 # Pin a release tag (reproducible, simplest to quote)
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.1
 
 # Desktop app: the profile is called desktop
-dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
+dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.1
 
 # Or pin the full commit, which is the only form the Plugins page can update
 dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<40-char-commit>
@@ -53,7 +71,7 @@ You can also paste the same `github:...` spec into **Plugins → Add plugin** in
 
 The manager checks that the repository is reachable with `git ls-remote` before installing (`githubConnectionTimeoutMs`, 5 s by default). If your network needs a proxy, configure it for Git first — otherwise the install stops with `failedAt: 'spec-host'` even though the plugin is fine.
 
-**Updating.** A Git install is only updatable when it is pinned to a full 40-character commit; a branch or tag install has no Update action in the Plugins page. Either way, to move to a newer version you can remove and reinstall:
+**Updating.** For an npm install, adding the explicit new version updates the dependency, for example `dsh plugin --profile web add dsh-deep-dive-heartbeat@2.4.1`. A Git install is only updatable when it is pinned to a full 40-character commit; a branch or tag install has no Update action in the Plugins page. Either way, to move to a newer version you can remove and reinstall:
 
 ```sh
 dsh plugin --profile web remove dsh-deep-dive-heartbeat

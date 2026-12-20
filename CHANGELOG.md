@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.1
+
+- Published the plugin on npm as `dsh-deep-dive-heartbeat`, so it can be installed with `dsh plugin --profile web add dsh-deep-dive-heartbeat` without a Git fetch. The GitHub tag install remains available and now pins `v2.4.1`.
+- Added a direct link to the author's GitHub profile in both READMEs and the `author.url` package metadata, alongside the existing repository links.
+
 ## 2.4.0
 
 - The speed column now has two selectable bases. **Decode** is the number the panel has always shown: output tokens ÷ the window between the first and the last token, so the wait for the first token is excluded — the basis of Ollama's eval rate, llama.cpp's `predicted_per_second` and inter-token latency. **End-to-end** divides by the request's whole wall time from send to last token, so the first-token wait, prefill and any reasoning generated before the first visible chunk sit inside the denominator — the basis Artificial Analysis v3, OpenRouter throughput and NVIDIA's TPS per user use.

@@ -4,6 +4,8 @@
 
 回合运行时通常只有一个回合计时器，它并不能说明模型到底在不在响应。本插件把「没动静」变成看得见、可处置的信号。
 
+作者 [@joker-ryan](https://github.com/joker-ryan) · [GitHub 仓库与问题反馈](https://github.com/joker-ryan/deepseek-harness-plugin-deepdiveheartbeat)
+
 ![标题行触发器与最近请求浮层](docs/preview.svg)
 
 ## 它显示什么
@@ -33,14 +35,30 @@
 
 ## 安装
 
-插件直接从仓库加载，没有构建步骤，也不需要 `node_modules`。
+插件已经预构建，没有构建步骤，也不需要 `node_modules`。
+
+### 从 npm 安装
+
+```sh
+# Web
+dsh plugin --profile web add dsh-deep-dive-heartbeat
+
+# Desktop 应用
+dsh plugin --profile desktop add dsh-deep-dive-heartbeat
+```
+
+固定版本可写 `dsh-deep-dive-heartbeat@2.4.1`。pnpm 可能不会选中发布未满 24 小时的版本，想立即安装请显式写出版本号。
+
+### 从 GitHub 安装
+
+也可以直接从仓库安装：
 
 ```sh
 # 钉住发行 tag（可复现，最方便转述）
-dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
+dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.1
 
 # Desktop 应用：profile 名是 desktop
-dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.0
+dsh plugin --profile desktop add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#v2.4.1
 
 # 或钉完整 commit —— 只有这种写法在 Plugins 页会显示「更新」
 dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveheartbeat#<40 位 commit>
@@ -53,7 +71,7 @@ dsh plugin --profile web add github:joker-ryan/deepseek-harness-plugin-deepdiveh
 
 安装前管理器会用 `git ls-remote` 探活仓库（`githubConnectionTimeoutMs`，默认 5 秒）。需要代理的网络请先给 Git 配好代理，否则会以 `failedAt: 'spec-host'` 中止，看起来像插件坏了，实际只是探活失败。
 
-**更新**：Git 安装只有钉到完整 40 位 commit 时才在 Plugins 页显示 Update；分支或 tag 安装没有更新入口。无论哪种写法，换版本都可以先移除再装：
+**更新**：npm 安装可以显式指定新版本更新依赖，例如 `dsh plugin --profile web add dsh-deep-dive-heartbeat@2.4.1`。Git 安装只有钉到完整 40 位 commit 时才在 Plugins 页显示 Update；分支或 tag 安装没有更新入口。无论哪种写法，换版本都可以先移除再装：
 
 ```sh
 dsh plugin --profile web remove dsh-deep-dive-heartbeat
